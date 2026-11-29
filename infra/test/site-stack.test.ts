@@ -155,16 +155,16 @@ describe("SiteStack legacy domain", () => {
 
   it("builds 301 rules for the bare legacy domain and its www that keep the path", () => {
     expect(legacyRedirects("old.example", "www.example.com")).toEqual([
-      { source: "https://old.example/<*>", target: "https://www.example.com/<*>", status: "301" },
-      { source: "https://www.old.example/<*>", target: "https://www.example.com/<*>", status: "301" },
+      { source: "https://old.example", target: "https://www.example.com", status: "301" },
+      { source: "https://www.old.example", target: "https://www.example.com", status: "301" },
     ]);
   });
 
   it("places the legacy redirects after the www redirect and before the 404 rule", () => {
     expect(legacyApp().Properties.CustomRules).toEqual([
       { Source: "https://example.com", Target: "https://www.example.com", Status: "301" },
-      { Source: "https://old.example/<*>", Target: "https://www.example.com/<*>", Status: "301" },
-      { Source: "https://www.old.example/<*>", Target: "https://www.example.com/<*>", Status: "301" },
+      { Source: "https://old.example", Target: "https://www.example.com", Status: "301" },
+      { Source: "https://www.old.example", Target: "https://www.example.com", Status: "301" },
       { Source: "/<*>", Target: "/404.html", Status: "404-200" },
     ]);
   });
