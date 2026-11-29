@@ -17,9 +17,12 @@ commands below use the `g26work2` profile.
 
 - An Amplify Hosting app (`g26work-site`, static `WEB` platform) connected to this GitHub repository. Every push to
   `main` builds the site (`bun run build:site`, then `bun run check:dist`) and serves `site/dist`.
-- The domain association for `g26work.com`: the bare domain and `www`. Amplify issues the certificate and writes the
-  DNS records itself, because the `g26work.com` hosted zone is in the same project. The bare domain redirects to `www`
-  with a 301.
+- The domain association for `gceaventures.com` (`siteDomainName`): the bare domain and `www`. Amplify issues the
+  certificate and writes the DNS records itself, because the hosted zone is in the same project. The bare domain
+  redirects to `www` with a 301.
+- With `siteLegacyDomain` set (now `g26work.com`), a second association for that domain, bare and `www`, and 301 rules
+  that send every path on it to the same path on `www.gceaventures.com`. Its hosted zone must be in g26work2 too, with
+  the registration's name servers pointing at it, before you deploy; remove the key to drop the association.
 - Unknown paths show the site's 404 page in place, at the address the visitor asked for (rule `404-200`).
 - Response headers on every path: a Content-Security-Policy with no scripts and no inline styles, HSTS, `nosniff`, a
   referrer policy and a permissions policy.
@@ -30,12 +33,14 @@ repository.
 
 ## How the domain is shared with FlakeHunter
 
-Two Amplify apps in the same project split `g26work.com`, each with its own domain association:
+Amplify apps in the same project split each domain, each with its own domain association:
 
 | Host | App | Association |
 | --- | --- | --- |
-| `g26work.com`, `www.g26work.com` | this site (`g26work-site`) | `g26work.com`, prefixes `""` and `www` |
-| `flakehunter.g26work.com` | the FlakeHunter dashboard (`flakehunter-web`) | `flakehunter.g26work.com`, prefix `""` |
+| `gceaventures.com`, `www.gceaventures.com` | this site (`g26work-site`) | `gceaventures.com`, prefixes `""` and `www` |
+| `g26work.com`, `www.g26work.com` (301) | this site | `g26work.com`, prefixes `""` and `www` |
+| `flakehunter.gceaventures.com` | the FlakeHunter dashboard (`flakehunter-web`) | that host, prefix `""` |
+| `flakehunter.g26work.com` (301) | the FlakeHunter dashboard | that host, prefix `""` |
 
 An Amplify domain name belongs to one app, but a subdomain can be its own association on another app (this setup has
 run that way since 2026-10-06). Keep each host on one association only: `flakehunter` never goes in this site's

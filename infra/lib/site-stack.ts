@@ -14,6 +14,11 @@ export interface SiteStackProps extends StackProps {
   domainName: string;
   /** Branch to build and serve. */
   branch?: string;
+  /**
+   * An older domain to keep answering on. Its bare name and www both redirect permanently (301) to the same path on
+   * www.<domainName>. Its hosted zone must be in this account, so Amplify can write the records and the certificate.
+   */
+  legacyDomain?: string;
 }
 
 /** Bun version for the Amplify build; CI pins the same one (a test checks). */
@@ -74,6 +79,15 @@ export const CUSTOM_HEADERS = `customHeaders:
         value: camera=(), microphone=(), geolocation=()
 `;
 
+/** 301 rules sending every path on `legacy` and www.`legacy` to the same path on `target` (a host name). */
+export function legacyRedirects(legacy: string, target: string): CfnApp.CustomRuleProperty[] {
+  return [legacy, `www.${legacy}`].map((host) => ({
+    source: `https://${host}/<*>`,
+    target: `https://${target}/<*>`,
+    status: "301",
+  }));
+}
+
 const DOMAIN_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
 export class SiteStack extends Stack {
@@ -89,6 +103,10 @@ export class SiteStack extends Stack {
       throw new Error(`repository must be https://github.com/<owner>/<repo>: got "${props.repository}"`);
     }
     if (!props.githubTokenSecretName.trim()) throw new Error("githubTokenSecretName is empty");
+    const legacy = props.legacyDomain;
+    if (legacy !== undefined && (!DOMAIN_NAME.test(legacy) || legacy === props.domainName)) {
+      throw new Error(`legacyDomain must be a lowercase domain other than domainName: got "${legacy}"`);
+    }
 
     const branchName = props.branch ?? "main";
     const www = `www.${props.domainName}`;
@@ -106,6 +124,8 @@ export class SiteStack extends Stack {
       customRules: [
         // One canonical address: the bare domain redirects permanently to www.
         { source: `https://${props.domainName}`, target: `https://${www}`, status: "301" },
+        // The legacy domain, bare and www, redirects to the same path on the canonical address.
+        ...(legacy ? legacyRedirects(legacy, www) : []),
         // Unknown paths get the site's own 404 page, served in place at the requested URL. This is Amplify's own
         // default 404 rule type; the plain "404" type answered with a 302 redirect to /404.html, a page that returns
         // 200, so the visitor's address changed and crawlers saw a page that exists.
@@ -132,6 +152,21 @@ export class SiteStack extends Stack {
     });
     // The branch name is a plain string, so CloudFormation would not otherwise wait for the branch to exist.
     domain.addResourceDependency(branch);
+
+    if (legacy) {
+      const legacyDomain = new CfnDomain(this, "LegacyDomain", {
+        appId: this.app.attrAppId,
+        domainName: legacy,
+        enableAutoSubDomain: false,
+        subDomainSettings: [
+          { prefix: "", branchName },
+          { prefix: "www", branchName },
+        ],
+      });
+      legacyDomain.addResourceDependency(branch);
+      // Amplify updates one domain association of an app at a time.
+      legacyDomain.addResourceDependency(domain);
+    }
 
     new CfnOutput(this, "AmplifyAppId", { value: this.app.attrAppId });
     new CfnOutput(this, "SiteUrl", { value: `https://${www}` });

@@ -15,10 +15,19 @@ const required = (name: string): string => {
   return value;
 };
 
+const optional = (name: string): string | undefined => {
+  const value = app.node.tryGetContext(name);
+  if (value === undefined || value === "") return undefined;
+  if (typeof value !== "string") throw new Error(`context ${name} must be a string (see infra/cdk.json)`);
+  return value;
+};
+
 new SiteStack(app, "G26WorkSite", {
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: REGION },
   description: "gceaventures.com: the public project page on Amplify Hosting",
   repository: required("siteRepository"),
   githubTokenSecretName: required("siteGithubTokenSecretName"),
   domainName: required("siteDomainName"),
+  // Optional: leave it out of cdk.json to serve only siteDomainName.
+  legacyDomain: optional("siteLegacyDomain"),
 });
