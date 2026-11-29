@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-The public project page for `www.g26work.com`. A Bun workspaces repo: `site/` (Astro, static output, no client
+The public project page for `www.gceaventures.com`. A Bun workspaces repo: `site/` (Astro, static output, no client
 JavaScript) and `infra/` (an AWS CDK app with one stack, `G26WorkSite`, that hosts the site on Amplify). Product facts
 are in `PRODUCT.md`; the page's design direction is in `.impeccable/surfaces/` and, once written, `DESIGN.md`.
 
@@ -36,7 +36,7 @@ Every new function ships with tests; run `bun run lint && bun run typecheck && b
 ## Infra
 
 - Deploys are run by the user, never by the agent. The runbook is `docs/deployment.md`.
-- All resources are in us-east-2, in the `g26work` AWS project (CLI profile `g26work`), the same project as FlakeHunter.
+- All resources are in us-east-2, in the `g26work2` AWS project (CLI profile `g26work2`), the same project as FlakeHunter and Commitment Tracker AI.
 - Settings are in `infra/cdk.json` under `site*` keys, never generic ones like `repository`, because `~/.cdk.json`
   holds FlakeHunter's values for those.
 - CDK runs under Node (`node --import tsx`); the tests synthesize in a Node subprocess (`infra/test/synth-worker.ts`)

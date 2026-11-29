@@ -1,6 +1,6 @@
 # g26work-site
 
-The project page at **[www.g26work.com](https://www.g26work.com)**: a build-status board listing the projects that
+The project page at **[www.gceaventures.com](https://www.gceaventures.com)**: a build-status board listing the projects that
 represent my work, each with its source, CI, deployment and live demo, if applicable.
 
 ## How it works
@@ -12,7 +12,7 @@ represent my work, each with its source, CI, deployment and live demo, if applic
 - **Strict headers.** The page is served with a Content-Security-Policy that allows no scripts and no inline styles.
   CI checks the built HTML against that policy, so a page that would break it never deploys.
 - **Hosted on AWS Amplify.** A CDK stack ([`infra/`](infra/)) creates the Amplify app, builds `main` on every push and
-  serves it on `g26work.com` and `www.g26work.com`, with the bare domain redirecting to `www`.
+  serves it on `gceaventures.com` and `www.gceaventures.com`, with the bare domain redirecting to `www`.
 
 ## Add a project
 

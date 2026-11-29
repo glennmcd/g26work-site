@@ -17,7 +17,7 @@ const required = (name: string): string => {
 
 new SiteStack(app, "G26WorkSite", {
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: REGION },
-  description: "g26work.com: the public project page on Amplify Hosting",
+  description: "gceaventures.com: the public project page on Amplify Hosting",
   repository: required("siteRepository"),
   githubTokenSecretName: required("siteGithubTokenSecretName"),
   domainName: required("siteDomainName"),
