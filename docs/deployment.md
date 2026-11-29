@@ -1,19 +1,17 @@
 # Deploying g26work-site
 
-The `G26WorkSite` stack runs in the `g26work` AWS project (us-east-2), the same project as FlakeHunter. Sign in with
-the `g26work` CLI profile:
+The `G26WorkSite` stack runs in the `g26work2` AWS project (us-east-2), the same project as FlakeHunter. Sign in with
+the `g26work2` CLI profile:
 
 ```bash
-aws login --region us-east-2 --profile g26work
+aws login --region us-east-2 --profile g26work2
 ```
-
 
 **The move to gceaventures.com (2026-11).** The site moved from the g26work project to g26work2 and from `g26work.com` to
 `gceaventures.com`, whose hosted zone is in g26work2, so Amplify still writes its own certificate and records. Deploy
 only after that zone exists and the domain's name servers (at Squarespace) point at it. Recreate the
-`flakehunter/github-token` secret in g26work2 first. `g26work.com` becomes a 301 redirect to the new address. Commands
-below that use `--profile g26work` and `g26work.com` describe the earlier setup; use `--profile g26work2` and
-`gceaventures.com` now.
+`flakehunter/github-token` secret in g26work2 first. `g26work.com` becomes a 301 redirect to the new address. The
+commands below use the `g26work2` profile.
 
 ## What the stack creates
 
@@ -55,8 +53,8 @@ the domain, this stack's first deploy, then a FlakeHunter deploy for its subdoma
 2. **Deploy.**
 
    ```bash
-   bun run --cwd infra cdk diff --profile g26work
-   bun run --cwd infra cdk deploy --profile g26work
+   bun run --cwd infra cdk diff --profile g26work2
+   bun run --cwd infra cdk deploy --profile g26work2
    ```
 
 3. **On a new app, start the first build.** Amplify builds on pushes it hears through its GitHub webhook, which the
@@ -64,22 +62,22 @@ the domain, this stack's first deploy, then a FlakeHunter deploy for its subdoma
    shows Amplify's "Welcome" placeholder. Start it once:
 
    ```bash
-   aws amplify start-job --profile g26work --region us-east-2 --app-id <AmplifyAppId output> --branch-name main --job-type RELEASE
+   aws amplify start-job --profile g26work2 --region us-east-2 --app-id <AmplifyAppId output> --branch-name main --job-type RELEASE
    ```
 
 4. **On a new domain, wait for it.** The association reaches `AVAILABLE` in 15 to 30 minutes, once Amplify has written
    the DNS records and issued the certificate:
 
    ```bash
-   aws amplify get-domain-association --profile g26work --region us-east-2 --app-id <AmplifyAppId output> --domain-name g26work.com --query domainAssociation.domainStatus --output text
+   aws amplify get-domain-association --profile g26work2 --region us-east-2 --app-id <AmplifyAppId output> --domain-name gceaventures.com --query domainAssociation.domainStatus --output text
    ```
 
 ## Check it
 
 ```bash
-curl -sI https://g26work.com | grep -i -E "^(HTTP|location)"           # 301 to https://www.g26work.com/
-curl -sI https://www.g26work.com | grep -i content-security-policy     # the policy from infra/lib/site-stack.ts
-curl -sI https://www.g26work.com/nope/ | grep -i -E "^(HTTP|location)" # no location header: the 404 page in place
+curl -sI https://gceaventures.com | grep -i -E "^(HTTP|location)"      # 301 to https://www.gceaventures.com/
+curl -sI https://www.gceaventures.com | grep -i content-security-policy     # the policy from infra/lib/site-stack.ts
+curl -sI https://www.gceaventures.com/nope/ | grep -i -E "^(HTTP|location)" # no location header: the 404 page in place
 ```
 
 Amplify adds a trailing slash first, so `/nope` answers `301` to `/nope/`; that is expected.
@@ -90,4 +88,4 @@ Push to `main`; Amplify builds and serves it. Infrastructure changes go through 
 The Amplify build runs the same `check:dist` as CI, so a page that would break the policy fails the build and the
 previous version stays live.
 
-**Tear down:** `bun run --cwd infra cdk destroy --profile g26work` deletes the app and its domain association.
+**Tear down:** `bun run --cwd infra cdk destroy --profile g26work2` deletes the app and its domain association.
