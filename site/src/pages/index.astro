@@ -7,10 +7,10 @@ const status = summarize(projects);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 
-<Base title="g26work · Projects by glennmcd" description={`${intro}: ${projects.map((p) => p.name).join(", ")}.`} path="/">
+<Base title="GCEA Ventures · Projects by glennmcd" description={`${intro}: ${projects.map((p) => p.name).join(", ")}.`} path="/">
   <header class="board-head">
     <div class="title">
-      <h1 class="wordmark">g26work</h1>
+      <h1 class="wordmark">GCEA Ventures</h1>
       <p class="byline">by <span class="handle">{owner.handle}</span></p>
     </div>
     <nav class="owner" aria-label={`${owner.handle} elsewhere`}>
