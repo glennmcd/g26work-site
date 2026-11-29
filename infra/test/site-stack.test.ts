@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Template } from "aws-cdk-lib/assertions";
-import { BUN_VERSION, CONTENT_SECURITY_POLICY } from "../lib/site-stack.js";
+import { BUN_VERSION, CONTENT_SECURITY_POLICY, legacyRedirects } from "../lib/site-stack.js";
 
 const infraRoot = path.join(import.meta.dir, "..");
 const repoRoot = path.join(infraRoot, "..");
@@ -14,6 +14,9 @@ const SCENARIOS = {
   badDomain: { domainName: "Example.com" },
   badRepository: { repository: "git@github.com:glennmcd/g26work-site.git" },
   noSecret: { githubTokenSecretName: " " },
+  legacy: { legacyDomain: "old.example" },
+  badLegacy: { legacyDomain: "Old.example" },
+  sameLegacy: { legacyDomain: "example.com" },
 };
 
 function synthAll(): Record<string, { template?: Template; error?: string }> {
@@ -145,6 +148,51 @@ describe("SiteStack branch and domain", () => {
   });
 });
 
+describe("SiteStack legacy domain", () => {
+  type Resource = { Properties: Record<string, unknown>; DependsOn?: string[] };
+  const legacyApp = () =>
+    Object.values(template("legacy").findResources("AWS::Amplify::App"))[0] as { Properties: Record<string, unknown> };
+
+  it("builds 301 rules for the bare legacy domain and its www that keep the path", () => {
+    expect(legacyRedirects("old.example", "www.example.com")).toEqual([
+      { source: "https://old.example/<*>", target: "https://www.example.com/<*>", status: "301" },
+      { source: "https://www.old.example/<*>", target: "https://www.example.com/<*>", status: "301" },
+    ]);
+  });
+
+  it("places the legacy redirects after the www redirect and before the 404 rule", () => {
+    expect(legacyApp().Properties.CustomRules).toEqual([
+      { Source: "https://example.com", Target: "https://www.example.com", Status: "301" },
+      { Source: "https://old.example/<*>", Target: "https://www.example.com/<*>", Status: "301" },
+      { Source: "https://www.old.example/<*>", Target: "https://www.example.com/<*>", Status: "301" },
+      { Source: "/<*>", Target: "/404.html", Status: "404-200" },
+    ]);
+  });
+
+  it("adds a second domain for the legacy domain, after the branch and the main domain", () => {
+    const domains = template("legacy").findResources("AWS::Amplify::Domain") as Record<string, Resource>;
+    expect(Object.keys(domains).sort()).toEqual(["Domain", "LegacyDomain"]);
+    expect(domains.LegacyDomain?.Properties).toMatchObject({
+      DomainName: "old.example",
+      EnableAutoSubDomain: false,
+      SubDomainSettings: [
+        { Prefix: "", BranchName: "main" },
+        { Prefix: "www", BranchName: "main" },
+      ],
+    });
+    expect(domains.LegacyDomain?.DependsOn).toEqual(expect.arrayContaining(["Branch", "Domain"]));
+  });
+
+  it("adds nothing without a legacy domain", () => {
+    expect(Object.keys(template("defaults").findResources("AWS::Amplify::Domain"))).toEqual(["Domain"]);
+  });
+
+  it("rejects a malformed legacy domain and one equal to the main domain", () => {
+    expect(results.badLegacy?.error).toContain("legacyDomain must be a lowercase domain other than domainName");
+    expect(results.sameLegacy?.error).toContain("legacyDomain must be a lowercase domain other than domainName");
+  });
+});
+
 describe("SiteStack validation", () => {
   it("rejects a malformed domain, a non-https repository and an empty secret name", () => {
     expect(results.badDomain?.error).toContain("domainName must be a lowercase domain");
@@ -159,6 +207,7 @@ describe("configuration in the repository", () => {
     expect(context.siteRepository).toBe("https://github.com/glennmcd/g26work-site");
     expect(context.siteDomainName).toBe("gceaventures.com");
     expect(context.siteGithubTokenSecretName).toBe("flakehunter/github-token");
+    expect(context.siteLegacyDomain).toBe("g26work.com");
     expect(context).not.toHaveProperty("repository");
   });
 
