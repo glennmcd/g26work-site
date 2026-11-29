@@ -116,8 +116,8 @@ export const projects: Project[] = [
       },
       {
         kind: "demo",
-        href: "https://commitmentai.g26work.com",
-        detail: "commitmentai.g26work.com",
+        href: "https://commitmentai.gceaventures.com",
+        detail: "commitmentai.gceaventures.com",
         literal: true,
         access: "restricted",
         note: {
@@ -163,8 +163,8 @@ export const projects: Project[] = [
       },
       {
         kind: "demo",
-        href: "https://flakehunter.g26work.com",
-        detail: "flakehunter.g26work.com",
+        href: "https://flakehunter.gceaventures.com",
+        detail: "flakehunter.gceaventures.com",
         literal: true,
         access: "restricted",
         note: {

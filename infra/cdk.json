@@ -7,7 +7,7 @@
   "context": {
     "siteRepository": "https://github.com/glennmcd/g26work-site",
     "siteGithubTokenSecretName": "flakehunter/github-token",
-    "siteDomainName": "g26work.com",
+    "siteDomainName": "gceaventures.com",
     "@aws-cdk/core:checkSecretUsage": true,
     "@aws-cdk/aws-iam:minimizePolicies": true
   }

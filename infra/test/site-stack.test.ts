@@ -157,7 +157,7 @@ describe("configuration in the repository", () => {
   it("names the site's repository, domain and token secret in cdk.json under keys no other app uses", () => {
     const context = JSON.parse(readFileSync(path.join(infraRoot, "cdk.json"), "utf8")).context;
     expect(context.siteRepository).toBe("https://github.com/glennmcd/g26work-site");
-    expect(context.siteDomainName).toBe("g26work.com");
+    expect(context.siteDomainName).toBe("gceaventures.com");
     expect(context.siteGithubTokenSecretName).toBe("flakehunter/github-token");
     expect(context).not.toHaveProperty("repository");
   });

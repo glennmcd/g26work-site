@@ -7,6 +7,14 @@ the `g26work` CLI profile:
 aws login --region us-east-2 --profile g26work
 ```
 
+
+**The move to gceaventures.com (2026-11).** The site moved from the g26work project to g26work2 and from `g26work.com` to
+`gceaventures.com`, whose hosted zone is in g26work2, so Amplify still writes its own certificate and records. Deploy
+only after that zone exists and the domain's name servers (at Squarespace) point at it. Recreate the
+`flakehunter/github-token` secret in g26work2 first. `g26work.com` becomes a 301 redirect to the new address. Commands
+below that use `--profile g26work` and `g26work.com` describe the earlier setup; use `--profile g26work2` and
+`gceaventures.com` now.
+
 ## What the stack creates
 
 - An Amplify Hosting app (`g26work-site`, static `WEB` platform) connected to this GitHub repository. Every push to

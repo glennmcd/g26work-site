@@ -18,14 +18,14 @@ spend little time, and want to see quickly what he builds and get to the code.
 
 ## Product Purpose
 
-The public home page of `g26work.com` (served at `www.g26work.com`, with the bare domain redirecting there). It lists
+The public home page of `gceaventures.com` (served at `www.gceaventures.com`, with the bare domain redirecting there). It lists
 projects that represent glennmcd's work and links to each one's source and, where there is one, a live demo. Success:
 a visitor reaches a project's GitHub repository, or the LinkedIn profile, in one click.
 
 ## Positioning
 
 Every project listed is real, public and running: each links to its own source, and live demos are on subdomains of
-`g26work.com`.
+`gceaventures.com`.
 
 ## Operating Context
 
@@ -50,7 +50,7 @@ stated preference for this page too.
 
 - FlakeHunter: public repo https://github.com/glennmcd/flakehunter; its README's one-line description: "Find the flaky
   tests in your GitHub Actions CI: any test that both passes and fails on the same commit." Live demo at
-  https://flakehunter.g26work.com, password-protected (access on request through a GitHub issue).
+  https://flakehunter.gceaventures.com, password-protected (access on request through a GitHub issue).
 - No testimonials, employers, metrics, photos or logos. Do not invent any.
 
 ## Product Principles
