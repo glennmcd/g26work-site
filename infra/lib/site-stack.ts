@@ -82,8 +82,10 @@ export const CUSTOM_HEADERS = `customHeaders:
 /** 301 rules sending every path on `legacy` and www.`legacy` to the same path on `target` (a host name). */
 export function legacyRedirects(legacy: string, target: string): CfnApp.CustomRuleProperty[] {
   return [legacy, `www.${legacy}`].map((host) => ({
-    source: `https://${host}/<*>`,
-    target: `https://${target}/<*>`,
+    // Host only, like the bare-domain rule: Amplify carries the path over (old/x → target/x). A `/<*>` source
+    // matched paths but not the root page, which kept answering 200 on the old host.
+    source: `https://${host}`,
+    target: `https://${target}`,
     status: "301",
   }));
 }
